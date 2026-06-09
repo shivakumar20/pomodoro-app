@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pomodoro Timer</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+</head>
+<body>
+
+  <div class="app">
+    <header class="app-header">
+      <h1><i class="ti ti-clock-hour-4" aria-hidden="true"></i> Pomodoro</h1>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Timer modes">
+      <button class="tab-btn active" role="tab" aria-selected="true"  onclick="switchMode('pomodoro')">Pomodoro</button>
+      <button class="tab-btn"        role="tab" aria-selected="false" onclick="switchMode('short')">Short break</button>
+      <button class="tab-btn"        role="tab" aria-selected="false" onclick="switchMode('long')">Long break</button>
+    </div>
+
+    <!-- Timer -->
+    <div class="timer-card">
+      <div class="mode-label" id="mode-label">FOCUS TIME</div>
+
+      <div class="timer-ring" role="timer" aria-live="polite" aria-label="Timer">
+        <svg width="220" height="220" viewBox="0 0 220 220" aria-hidden="true">
+          <circle class="ring-bg"       cx="110" cy="110" r="96"/>
+          <circle class="ring-progress" cx="110" cy="110" r="96" id="ring"
+            stroke-dasharray="603.2" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-display" id="timer-display">25:00</div>
+      </div>
+
+      <div class="controls">
+        <button class="ctrl-btn" onclick="resetTimer()" title="Reset" aria-label="Reset timer">
+          <i class="ti ti-rotate" aria-hidden="true"></i>
+        </button>
+        <button class="ctrl-btn primary" id="play-btn" onclick="toggleTimer()" aria-label="Start timer">
+          <i class="ti ti-player-play" aria-hidden="true"></i>
+        </button>
+        <button class="ctrl-btn" onclick="skipSession()" title="Skip" aria-label="Skip session">
+          <i class="ti ti-player-skip-forward" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="session-dots" id="session-dots" aria-label="Completed pomodoros"></div>
+    </div>
+
+    <!-- Duration Settings -->
+    <section class="settings-section" aria-label="Timer duration settings">
+      <h2 class="section-title">Durations</h2>
+      <div class="settings-grid">
+        <div class="setting-card">
+          <div class="setting-label">Pomodoro</div>
+          <div class="setting-value" id="pomo-val">25 min</div>
+          <div class="setting-controls">
+            <button onclick="adjustTime('pomodoro', -1)" aria-label="Decrease pomodoro time">−</button>
+            <button onclick="adjustTime('pomodoro',  1)" aria-label="Increase pomodoro time">+</button>
+          </div>
+        </div>
+        <div class="setting-card">
+          <div class="setting-label">Short break</div>
+          <div class="setting-value" id="short-val">5 min</div>
+          <div class="setting-controls">
+            <button onclick="adjustTime('short', -1)" aria-label="Decrease short break time">−</button>
+            <button onclick="adjustTime('short',  1)" aria-label="Increase short break time">+</button>
+          </div>
+        </div>
+        <div class="setting-card">
+          <div class="setting-label">Long break</div>
+          <div class="setting-value" id="long-val">15 min</div>
+          <div class="setting-controls">
+            <button onclick="adjustTime('long', -1)" aria-label="Decrease long break time">−</button>
+            <button onclick="adjustTime('long',  1)" aria-label="Increase long break time">+</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Music -->
+    <section class="music-card" aria-label="Background music">
+      <div class="music-header">
+        <div class="music-title">
+          <i class="ti ti-music" aria-hidden="true"></i>
+          Background music
+        </div>
+        <label class="toggle" title="Enable background music">
+          <input type="checkbox" id="music-toggle" onchange="toggleMusic()" aria-label="Enable background music">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div id="music-panel">
+        <div class="upload-zone" id="upload-zone"
+          onclick="document.getElementById('file-input').click()"
+          role="button" tabindex="0"
+          aria-label="Upload audio files"
+          onkeydown="if(event.key==='Enter'||event.key===' ')document.getElementById('file-input').click()"
+          ondragover="handleDragOver(event)"
+          ondragleave="handleDragLeave(event)"
+          ondrop="handleDrop(event)">
+          <i class="ti ti-upload" aria-hidden="true"></i>
+          <span>Upload audio files</span>
+          <span class="upload-hint">mp3 · wav · ogg · m4a — or drag &amp; drop</span>
+        </div>
+        <input type="file" id="file-input" accept="audio/*" multiple onchange="addTracks(event)" />
+
+        <div id="track-list" aria-label="Track list"></div>
+
+        <div class="volume-row">
+          <i class="ti ti-volume" aria-hidden="true"></i>
+          <label for="vol-slider">Volume</label>
+          <input type="range" id="vol-slider" min="0" max="100" value="60" step="1"
+            oninput="setVolume(this.value)" aria-label="Volume" />
+          <span id="vol-label">60%</span>
+        </div>
+
+        <p class="music-note" id="music-note">
+          <i class="ti ti-info-circle" aria-hidden="true"></i>
+          Music plays during focus &amp; long break sessions
+        </p>
+      </div>
+    </section>
+  </div><!-- /.app -->
+
+  <audio id="audio-player"></audio>
+
+  <script src="app.js"></script>
+</body>
+</html>
