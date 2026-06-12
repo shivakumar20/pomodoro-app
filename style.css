@@ -475,6 +475,27 @@ input[type="file"] {
 .track-play-btn:hover  { color: var(--color-text); background: var(--color-border); }
 .track-remove-btn:hover { color: var(--color-pomodoro); }
 
+.seek-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.seek-row span {
+  font-size: 11px;
+  color: var(--color-text-hint);
+  min-width: 40px;
+  text-align: center;
+}
+
+.seek-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--color-text);
+  height: 4px;
+  cursor: pointer;
+}
+
 /* ── Volume Row ── */
 .volume-row {
   display: flex;

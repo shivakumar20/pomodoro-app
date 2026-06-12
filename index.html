@@ -109,6 +109,12 @@
 
         <div id="track-list" aria-label="Track list"></div>
 
+        <div class="seek-row">
+          <span id="seek-current">00:00</span>
+          <input id="track-seek" type="range" min="0" max="0" value="0" step="1" oninput="setTrackPosition(this.value)" aria-label="Seek music playback" />
+          <span id="seek-duration">00:00</span>
+        </div>
+
         <div class="volume-row">
           <i class="ti ti-volume" aria-hidden="true"></i>
           <label for="vol-slider">Volume</label>

@@ -36,11 +36,18 @@ const ring          = document.getElementById('ring');
 const playBtn       = document.getElementById('play-btn');
 const sessionDots   = document.getElementById('session-dots');
 const trackList     = document.getElementById('track-list');
+const trackSeek     = document.getElementById('track-seek');
+const seekCurrent   = document.getElementById('seek-current');
+const seekDuration  = document.getElementById('seek-duration');
 const volSlider     = document.getElementById('vol-slider');
 const volLabel      = document.getElementById('vol-label');
 const musicToggle   = document.getElementById('music-toggle');
 
 audioEl.volume = 0.6;
+audioEl.addEventListener('loadedmetadata', updateTrackSeek);
+audioEl.addEventListener('timeupdate', updateTrackSeek);
+audioEl.addEventListener('pause', renderTracks);
+audioEl.addEventListener('play', renderTracks);
 
 // ── Helpers ────────────────────────────────────────────
 function fmt(seconds) {
@@ -258,7 +265,9 @@ function renderTracks() {
   trackList.innerHTML = '';
 
   tracks.forEach((track, i) => {
-    const isPlaying = (i === currentTrack) && !audioEl.paused;
+    const isPlaying = i === currentTrack && !audioEl.paused && audioEl.src;
+    const buttonIcon = isPlaying ? 'ti-player-pause' : 'ti-player-play';
+    const buttonLabel = isPlaying ? `Pause ${escapeHtml(track.name)}` : `Play ${escapeHtml(track.name)}`;
 
     const item = document.createElement('div');
     item.className = 'track-item' + (isPlaying ? ' playing' : '');
@@ -266,8 +275,8 @@ function renderTracks() {
     item.innerHTML = `
       <i class="ti ${isPlaying ? 'ti-volume' : 'ti-music'} track-icon" aria-hidden="true"></i>
       <span class="track-name" title="${escapeHtml(track.name)}">${escapeHtml(track.name)}</span>
-      <button class="track-play-btn" onclick="playTrack(${i})" aria-label="Play ${escapeHtml(track.name)}">
-        <i class="ti ti-player-play" aria-hidden="true"></i>
+      <button class="track-play-btn" onclick="toggleTrack(${i})" aria-label="${buttonLabel}">
+        <i class="ti ${buttonIcon}" aria-hidden="true"></i>
       </button>
       <button class="track-remove-btn" onclick="removeTrack(${i})" aria-label="Remove ${escapeHtml(track.name)}">
         <i class="ti ti-x" aria-hidden="true"></i>
@@ -278,14 +287,23 @@ function renderTracks() {
   });
 }
 
-function playTrack(i) {
+function toggleTrack(i) {
+  if (currentTrack === i && !audioEl.paused) {
+    audioEl.pause();
+    renderTracks();
+    return;
+  }
+
   currentTrack = i;
   playCurrentTrack();
 }
 
 function playCurrentTrack() {
   if (currentTrack < 0 || currentTrack >= tracks.length) return;
-  audioEl.src  = tracks[currentTrack].url;
+
+  if (audioEl.src !== tracks[currentTrack].url) {
+    audioEl.src = tracks[currentTrack].url;
+  }
   audioEl.loop = true;
   audioEl.play().catch(() => {
     // Autoplay blocked – user needs to interact first
@@ -313,6 +331,39 @@ function removeTrack(i) {
 function setVolume(value) {
   audioEl.volume   = value / 100;
   volLabel.textContent = value + '%';
+}
+
+function updateTrackSeek() {
+  if (!trackSeek) return;
+
+  if (!audioEl.src || Number.isNaN(audioEl.duration)) {
+    trackSeek.value = 0;
+    trackSeek.max = 0;
+    seekCurrent.textContent = '00:00';
+    seekDuration.textContent = '00:00';
+    return;
+  }
+
+  trackSeek.max = Math.floor(audioEl.duration);
+  trackSeek.value = Math.floor(audioEl.currentTime);
+  seekCurrent.textContent = fmt(Math.floor(audioEl.currentTime));
+  seekDuration.textContent = fmt(Math.floor(audioEl.duration));
+}
+
+function setTrackPosition(value) {
+  if (!audioEl.src || !trackSeek) return;
+
+  const targetTime = Number(value);
+  if (Number.isNaN(targetTime)) return;
+
+  audioEl.currentTime = targetTime;
+  updateTrackSeek();
+
+  if (musicEnabled) {
+    audioEl.play().catch(() => {
+      // Autoplay blocked until user interacts with the page
+    });
+  }
 }
 
 // ── Drag & Drop ────────────────────────────────────────
